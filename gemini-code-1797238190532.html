@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adobe (ADBE) vs Autodesk (ADSK) vs Trimble (TRMB) 股價趨勢圖 (2020–2026)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --adbe: #f43f5e;
+      --adsk: #38bdf8;
+      --trmb: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+    h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: 0.3px; }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn-group {
+      display: inline-flex;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+    }
+    button {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    button.active { background: #3b82f6; color: #fff; }
+    button:hover:not(.active) { color: var(--text); }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      border-left: 4px solid var(--adbe);
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .kpi-card.muted { opacity: 0.4; }
+    .kpi-card.adsk { border-left-color: var(--adsk); }
+    .kpi-card.trmb { border-left-color: var(--trmb); }
+    .kpi-top { display: flex; justify-content: space-between; align-items: center; }
+    .ticker { font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .price-row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; }
+    .price { font-size: 1.55rem; font-weight: 700; }
+    .chg { font-size: 0.9rem; font-weight: 600; padding: 2px 8px; border-radius: 4px; }
+    .pos { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .neg { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .meta { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
+    .chart-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      position: relative;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .legend { display: flex; gap: 18px; font-size: 0.85rem; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    svg { width: 100%; height: 460px; display: block; overflow: visible; }
+    .tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+      z-index: 20;
+      min-width: 225px;
+    }
+    .tooltip-date { font-weight: 700; color: #e2e8f0; margin-bottom: 6px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+    .tooltip-row { display: flex; justify-content: space-between; gap: 14px; margin: 4px 0; }
+    footer { margin-top: 14px; color: var(--muted); font-size: 0.78rem; text-align: right; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>Adobe (ADBE) ・ Autodesk (ADSK) ・ Trimble (TRMB) 股價趨勢對照</h1>
+      <div class="subtitle">資料區間：2020/01/01 – 2026/12/11（點擊上方個股卡片可單獨顯示/隱藏該曲線）</div>
+    </div>
+    <div class="controls">
+      <div class="btn-group" id="modeGroup">
+        <button class="active" data-mode="norm">相對漲跌幅（起點 = 100%）</button>
+        <button data-mode="price">原始股價（USD 雙軸）</button>
+      </div>
+      <div class="btn-group" id="rangeGroup">
+        <button class="active" data-range="all">全部 (2020–2026)</button>
+        <button data-range="5y">近 5 年 (2022–2026)</button>
+        <button data-range="3y">近 3 年 (2024–2026)</button>
+        <button data-range="ytd">2026 YTD</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="kpi-grid">
+    <div class="kpi-card adbe" data-ticker="adbe">
+      <div class="kpi-top">
+        <span class="ticker"><span class="dot" style="background:var(--adbe)"></span>Adobe Inc. (ADBE)</span>
+        <span class="meta">左軸 / 數位媒體與創意軟體</span>
+      </div>
+      <div class="price-row">
+        <span class="price">$207.89</span>
+        <span class="chg" id="chg-adbe">-40.80%</span>
+      </div>
+      <div class="meta" id="meta-adbe">區間高低：$190.12 ～ $688.37</div>
+    </div>
+
+    <div class="kpi-card adsk" data-ticker="adsk">
+      <div class="kpi-top">
+        <span class="ticker"><span class="dot" style="background:var(--adsk)"></span>Autodesk, Inc. (ADSK)</span>
+        <span class="meta">左軸 / CAD 與 BIM 建築設計</span>
+      </div>
+      <div class="price-row">
+        <span class="price">$229.44</span>
+        <span class="chg" id="chg-adsk">+15.82%</span>
+      </div>
+      <div class="meta" id="meta-adsk">區間高低：$156.10 ～ $342.27</div>
+    </div>
+
+    <div class="kpi-card trmb" data-ticker="trmb">
+      <div class="kpi-top">
+        <span class="ticker"><span class="dot" style="background:var(--trmb)"></span>Trimble Inc. (TRMB)</span>
+        <span class="meta">右軸 / 測繪定位與營建科技</span>
+      </div>
+      <div class="price-row">
+        <span class="price">$52.90</span>
+        <span class="chg" id="chg-trmb">+24.41%</span>
+      </div>
+      <div class="meta" id="meta-trmb">區間高低：$31.83 ～ $94.22</div>
+    </div>
+  </div>
+
+  <div class="chart-box" id="chartContainer">
+    <div class="chart-header">
+      <div class="legend">
+        <span><i class="dot" style="background:var(--adbe)"></i>Adobe (ADBE)</span>
+        <span><i class="dot" style="background:var(--adsk)"></i>Autodesk (ADSK)</span>
+        <span><i class="dot" style="background:var(--trmb)"></i>Trimble (TRMB)</span>
+      </div>
+      <div class="subtitle" id="axisNote">Y 軸基準：所選區間首月收盤價 = 100%</div>
+    </div>
+    <svg id="trendSvg" viewBox="0 0 1160 460"></svg>
+    <div class="tooltip" id="tooltip"></div>
+  </div>
+
+  <footer>數據來源：NASDAQ 歷史收盤紀錄（Macrotrends / Digrin / Stock Analysis），統計截至 2026/12/11 收盤。</footer>
+</div>
+
+<script>
+const rawData = [
+  { d: "2020-01", adbe: 351.14, adsk: 198.10, trmb: 42.52 },
+  { d: "2020-02", adbe: 345.12, adsk: 188.50, trmb: 39.48 },
+  { d: "2020-03", adbe: 318.24, adsk: 156.10, trmb: 31.83 },
+  { d: "2020-04", adbe: 353.64, adsk: 187.40, trmb: 34.63 },
+  { d: "2020-05", adbe: 386.60, adsk: 210.20, trmb: 39.12 },
+  { d: "2020-06", adbe: 435.31, adsk: 239.19, trmb: 43.19 },
+  { d: "2020-07", adbe: 444.32, adsk: 236.43, trmb: 44.51 },
+  { d: "2020-08", adbe: 513.39, adsk: 246.20, trmb: 52.41 },
+  { d: "2020-09", adbe: 490.43, adsk: 231.01, trmb: 48.70 },
+  { d: "2020-10", adbe: 447.10, adsk: 235.60, trmb: 48.13 },
+  { d: "2020-11", adbe: 478.47, adsk: 280.23, trmb: 59.87 },
+  { d: "2020-12", adbe: 500.12, adsk: 305.34, trmb: 66.77 },
+  { d: "2021-01", adbe: 458.77, adsk: 277.31, trmb: 65.91 },
+  { d: "2021-02", adbe: 459.67, adsk: 276.00, trmb: 74.14 },
+  { d: "2021-03", adbe: 475.37, adsk: 277.15, trmb: 77.79 },
+  { d: "2021-04", adbe: 508.34, adsk: 291.91, trmb: 82.00 },
+  { d: "2021-05", adbe: 504.58, adsk: 285.81, trmb: 77.79 },
+  { d: "2021-06", adbe: 585.64, adsk: 291.90, trmb: 81.83 },
+  { d: "2021-07", adbe: 621.63, adsk: 321.13, trmb: 85.50 },
+  { d: "2021-08", adbe: 663.70, adsk: 310.02, trmb: 94.22 },
+  { d: "2021-09", adbe: 575.72, adsk: 285.17, trmb: 82.25 },
+  { d: "2021-10", adbe: 650.36, adsk: 317.46, trmb: 87.37 },
+  { d: "2021-11", adbe: 669.85, adsk: 254.27, trmb: 85.87 },
+  { d: "2021-12", adbe: 567.06, adsk: 281.19, trmb: 87.19 },
+  { d: "2022-01", adbe: 534.30, adsk: 248.10, trmb: 72.16 },
+  { d: "2022-02", adbe: 467.68, adsk: 220.25, trmb: 69.75 },
+  { d: "2022-03", adbe: 455.62, adsk: 214.35, trmb: 72.14 },
+  { d: "2022-04", adbe: 395.95, adsk: 189.28, trmb: 66.70 },
+  { d: "2022-05", adbe: 416.48, adsk: 207.75, trmb: 68.05 },
+  { d: "2022-06", adbe: 366.06, adsk: 171.96, trmb: 58.23 },
+  { d: "2022-07", adbe: 410.12, adsk: 216.32, trmb: 69.43 },
+  { d: "2022-08", adbe: 373.44, adsk: 201.74, trmb: 63.25 },
+  { d: "2022-09", adbe: 275.20, adsk: 186.80, trmb: 54.27 },
+  { d: "2022-10", adbe: 318.50, adsk: 214.30, trmb: 60.16 },
+  { d: "2022-11", adbe: 344.93, adsk: 201.95, trmb: 59.75 },
+  { d: "2022-12", adbe: 336.53, adsk: 186.87, trmb: 50.56 },
+  { d: "2023-01", adbe: 370.34, adsk: 215.16, trmb: 58.06 },
+  { d: "2023-02", adbe: 323.95, adsk: 198.58, trmb: 52.06 },
+  { d: "2023-03", adbe: 385.37, adsk: 208.16, trmb: 52.42 },
+  { d: "2023-04", adbe: 377.56, adsk: 194.79, trmb: 47.10 },
+  { d: "2023-05", adbe: 417.79, adsk: 199.39, trmb: 46.67 },
+  { d: "2023-06", adbe: 488.99, adsk: 204.61, trmb: 52.94 },
+  { d: "2023-07", adbe: 546.17, adsk: 211.99, trmb: 53.80 },
+  { d: "2023-08", adbe: 559.34, adsk: 221.94, trmb: 54.79 },
+  { d: "2023-09", adbe: 509.90, adsk: 206.91, trmb: 53.86 },
+  { d: "2023-10", adbe: 532.06, adsk: 197.63, trmb: 47.13 },
+  { d: "2023-11", adbe: 611.01, adsk: 218.43, trmb: 46.40 },
+  { d: "2023-12", adbe: 596.60, adsk: 243.48, trmb: 53.20 },
+  { d: "2024-01", adbe: 617.78, adsk: 253.81, trmb: 50.86 },
+  { d: "2024-02", adbe: 560.28, adsk: 258.17, trmb: 61.19 },
+  { d: "2024-03", adbe: 504.60, adsk: 260.42, trmb: 64.36 },
+  { d: "2024-04", adbe: 462.83, adsk: 212.85, trmb: 60.07 },
+  { d: "2024-05", adbe: 444.76, adsk: 201.60, trmb: 55.68 },
+  { d: "2024-06", adbe: 555.54, adsk: 247.45, trmb: 55.92 },
+  { d: "2024-07", adbe: 551.65, adsk: 247.60, trmb: 54.54 },
+  { d: "2024-08", adbe: 574.41, adsk: 258.40, trmb: 56.69 },
+  { d: "2024-09", adbe: 517.78, adsk: 275.48, trmb: 62.09 },
+  { d: "2024-10", adbe: 478.08, adsk: 283.80, trmb: 60.50 },
+  { d: "2024-11", adbe: 515.93, adsk: 291.87, trmb: 72.97 },
+  { d: "2024-12", adbe: 444.68, adsk: 295.57, trmb: 70.66 },
+  { d: "2025-01", adbe: 437.45, adsk: 312.01, trmb: 74.96 },
+  { d: "2025-02", adbe: 438.56, adsk: 274.26, trmb: 71.98 },
+  { d: "2025-03", adbe: 383.53, adsk: 261.80, trmb: 65.65 },
+  { d: "2025-04", adbe: 374.98, adsk: 274.40, trmb: 62.14 },
+  { d: "2025-05", adbe: 415.09, adsk: 296.05, trmb: 71.27 },
+  { d: "2025-06", adbe: 386.88, adsk: 309.57, trmb: 75.98 },
+  { d: "2025-07", adbe: 357.69, adsk: 303.11, trmb: 83.89 },
+  { d: "2025-08", adbe: 356.70, adsk: 314.70, trmb: 80.82 },
+  { d: "2025-09", adbe: 352.75, adsk: 317.67, trmb: 81.65 },
+  { d: "2025-10", adbe: 340.31, adsk: 301.34, trmb: 79.75 },
+  { d: "2025-11", adbe: 320.13, adsk: 303.34, trmb: 81.42 },
+  { d: "2025-12", adbe: 349.99, adsk: 296.01, trmb: 78.35 },
+  { d: "2026-01", adbe: 293.25, adsk: 258.40, trmb: 67.60 },
+  { d: "2026-02", adbe: 262.41, adsk: 245.87, trmb: 66.87 },
+  { d: "2026-03", adbe: 243.08, adsk: 239.40, trmb: 65.23 },
+  { d: "2026-04", adbe: 246.10, adsk: 237.00, trmb: 67.32 },
+  { d: "2026-05", adbe: 259.21, adsk: 231.31, trmb: 56.41 },
+  { d: "2026-06", adbe: 205.02, adsk: 194.42, trmb: 51.18 },
+  { d: "2026-07", adbe: 250.41, adsk: 234.20, trmb: 56.58 },
+  { d: "2026-08", adbe: 292.79, adsk: 258.53, trmb: 59.94 },
+  { d: "2026-09", adbe: 239.94, adsk: 209.00, trmb: 57.11 },
+  { d: "2026-10", adbe: 250.23, adsk: 249.61, trmb: 64.94 },
+  { d: "2026-11", adbe: 226.43, adsk: 241.56, trmb: 54.87 },
+  { d: "2026-12-11", adbe: 207.89, adsk: 229.44, trmb: 52.90 }
+];
+
+let mode = "norm";
+let range = "all";
+let visible = { adbe: true, adsk: true, trmb: true };
+
+function getFilteredData() {
+  if (range === "5y") return rawData.filter(r => r.d >= "2021-12");
+  if (range === "3y") return rawData.filter(r => r.d >= "2023-12");
+  if (range === "ytd") return rawData.filter(r => r.d >= "2025-12");
+  return rawData;
+}
+
+function updateKPIs(data) {
+  const first = data[0];
+  const last = data[data.length - 1];
+  ["adbe", "adsk", "trmb"].forEach(k => {
+    const pct = ((last[k] - first[k]) / first[k]) * 100;
+    const el = document.getElementById("chg-" + k);
+    el.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+    el.className = "chg " + (pct >= 0 ? "pos" : "neg");
+    const vals = data.map(r => r[k]);
+    const min = Math.min(...vals).toFixed(2);
+    const max = Math.max(...vals).toFixed(2);
+    document.getElementById("meta-" + k).textContent = `區間月線高低：$${min} ～ $${max}`;
+  });
+}
+
+function renderChart() {
+  const data = getFilteredData();
+  updateKPIs(data);
+  const svg = document.getElementById("trendSvg");
+  const W = 1160, H = 460;
+  const pad = { top: 24, right: 64, bottom: 38, left: 64 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const base = data[0];
+  const series = data.map(r => ({
+    d: r.d,
+    adbe: mode === "norm" ? (r.adbe / base.adbe) * 100 : r.adbe,
+    adsk: mode === "norm" ? (r.adsk / base.adsk) * 100 : r.adsk,
+    trmb: mode === "norm" ? (r.trmb / base.trmb) * 100 : r.trmb,
+    raw: r
+  }));
+
+  let leftVals = [];
+  if (visible.adbe) leftVals.push(...series.map(s => s.adbe));
+  if (visible.adsk) leftVals.push(...series.map(s => s.adsk));
+  if (mode === "norm" && visible.trmb) leftVals.push(...series.map(s => s.trmb));
+  if (leftVals.length === 0) leftVals = [0, 100];
+
+  const lMin = Math.min(...leftVals) * 0.92;
+  const lMax = Math.max(...leftVals) * 1.06;
+
+  let rMin = 25, rMax = 100;
+  if (mode === "price") {
+    const trmbVals = series.map(s => s.trmb);
+    rMin = Math.min(...trmbVals) * 0.9;
+    rMax = Math.max(...trmbVals) * 1.08;
+  }
+
+  const xScale = i => pad.left + (i / (series.length - 1)) * plotW;
+  const yLeft = v => pad.top + plotH - ((v - lMin) / (lMax - lMin)) * plotH;
+  const yRight = v => pad.top + plotH - ((v - rMin) / (rMax - rMin)) * plotH;
+
+  let html = "";
+  const ticks = 6;
+  for (let i = 0; i <= ticks; i++) {
+    const ratio = i / ticks;
+    const y = pad.top + plotH - ratio * plotH;
+    const lVal = lMin + ratio * (lMax - lMin);
+    html += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#334155" stroke-dasharray="3,4" />`;
+    html += `<text x="${pad.left - 10}" y="${y + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${mode === "norm" ? lVal.toFixed(0) + "%" : "$" + lVal.toFixed(0)}</text>`;
+    if (mode === "price" && visible.trmb) {
+      const rVal = rMin + ratio * (rMax - rMin);
+      html += `<text x="${W - pad.right + 10}" y="${y + 4}" fill="#10b981" font-size="11" text-anchor="start">$${rVal.toFixed(0)}</text>`;
+    }
+  }
+
+  if (mode === "norm" && 100 >= lMin && 100 <= lMax) {
+    const y100 = yLeft(100);
+    html += `<line x1="${pad.left}" y1="${y100}" x2="${W - pad.right}" y2="${y100}" stroke="#64748b" stroke-width="1.2" />`;
+  }
+
+  const step = Math.max(1, Math.floor(series.length / 10));
+  series.forEach((s, i) => {
+    if (i % step === 0 || i === series.length - 1) {
+      const x = xScale(i);
+      html += `<text x="${x}" y="${H - 12}" fill="#94a3b8" font-size="11" text-anchor="middle">${s.d}</text>`;
+    }
+  });
+
+  const makePath = (key, yFn) => series.map((s, i) => `${i === 0 ? "M" : "L"}${xScale(i).toFixed(1)},${yFn(s[key]).toFixed(1)}`).join(" ");
+
+  if (visible.adbe) html += `<path d="${makePath("adbe", yLeft)}" fill="none" stroke="#f43f5e" stroke-width="2.6" />`;
+  if (visible.adsk) html += `<path d="${makePath("adsk", yLeft)}" fill="none" stroke="#38bdf8" stroke-width="2.6" />`;
+  if (visible.trmb) html += `<path d="${makePath("trmb", mode === "price" ? yRight : yLeft)}" fill="none" stroke="#10b981" stroke-width="2.6" />`;
+
+  html += `<line id="crosshair" x1="0" y1="${pad.top}" x2="0" y2="${pad.top + plotH}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="4,3" visibility="hidden" />`;
+  html += `<rect id="overlay" x="${pad.left}" y="${pad.top}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair" />`;
+
+  svg.innerHTML = html;
+
+  const overlay = document.getElementById("overlay");
+  const crosshair = document.getElementById("crosshair");
+  const tooltip = document.getElementById("tooltip");
+  const box = document.getElementById("chartContainer");
+
+  overlay.addEventListener("mousemove", e => {
+    const rect = svg.getBoundingClientRect();
+    const mouseX = ((e.clientX - rect.left) / rect.width) * W;
+    const idx = Math.max(0, Math.min(series.length - 1, Math.round(((mouseX - pad.left) / plotW) * (series.length - 1))));
+    const item = series[idx];
+    const cx = xScale(idx);
+
+    crosshair.setAttribute("x1", cx);
+    crosshair.setAttribute("x2", cx);
+    crosshair.setAttribute("visibility", "visible");
+
+    const fmtPct = (cur, ini) => {
+      const p = ((cur - ini) / ini) * 100;
+      return `${p >= 0 ? "+" : ""}${p.toFixed(1)}%`;
+    };
+
+    tooltip.innerHTML = `
+      <div class="tooltip-date">${item.d} 收盤</div>
+      <div class="tooltip-row" style="color:#f43f5e"><span>Adobe (ADBE)</span><strong>$${item.raw.adbe.toFixed(2)} (${fmtPct(item.raw.adbe, base.adbe)})</strong></div>
+      <div class="tooltip-row" style="color:#38bdf8"><span>Autodesk (ADSK)</span><strong>$${item.raw.adsk.toFixed(2)} (${fmtPct(item.raw.adsk, base.adsk)})</strong></div>
+      <div class="tooltip-row" style="color:#10b981"><span>Trimble (TRMB)</span><strong>$${item.raw.trmb.toFixed(2)} (${fmtPct(item.raw.trmb, base.trmb)})</strong></div>
+    `;
+    tooltip.style.display = "block";
+    const boxRect = box.getBoundingClientRect();
+    const leftPos = e.clientX - boxRect.left + 16;
+    tooltip.style.left = (leftPos + 235 > boxRect.width ? leftPos - 255 : leftPos) + "px";
+    tooltip.style.top = Math.max(12, e.clientY - boxRect.top - 40) + "px";
+  });
+
+  overlay.addEventListener("mouseleave", () => {
+    crosshair.setAttribute("visibility", "hidden");
+    tooltip.style.display = "none";
+  });
+}
+
+document.querySelectorAll("#modeGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modeGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    mode = btn.dataset.mode;
+    document.getElementById("axisNote").textContent = mode === "norm"
+      ? "Y 軸基準：所選區間首月收盤價 = 100%"
+      : "Y 軸基準：左軸為 ADBE / ADSK（USD），右軸為 TRMB（USD）";
+    renderChart();
+  });
+});
+
+document.querySelectorAll("#rangeGroup button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#rangeGroup button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    range = btn.dataset.range;
+    renderChart();
+  });
+});
+
+document.querySelectorAll(".kpi-card").forEach(card => {
+  card.addEventListener("click", () => {
+    const t = card.dataset.ticker;
+    visible[t] = !visible[t];
+    card.classList.toggle("muted", !visible[t]);
+    renderChart();
+  });
+});
+
+renderChart();
+</script>
+</body>
+</html>
